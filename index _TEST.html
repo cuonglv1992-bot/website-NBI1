@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard Tỉnh</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; }
+    iframe { display: block; border: 0; width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+  <iframe id="app" title="Dashboard Tỉnh" allow="clipboard-write; web-share"></iframe>
+  <script>
+    var APP_URL = 'https://script.google.com/macros/s/AKfycbxtE6Hdjt_FUAfw15UtqOhKvMaIhlPi12_hMmovf3YJbAbt1wihaE5vzNN6HIqi6V9i/exec';
+    // Chuyển tiếp tham số (ví dụ ?k=...) từ trang này vào web app.
+    document.getElementById('app').src = APP_URL + location.search;
+  </script>
+</body>
+</html>
