@@ -141,12 +141,24 @@
       var savedToken = '';
       try { savedToken = localStorage.getItem(TOKEN_KEY) || ''; } catch (e) {}
 
-      // Chỉ nhận thông điệp từ iframe Apps Script do trang này nhúng.
+      // Chỉ nhận thông điệp từ iframe Apps Script (kể cả các lớp iframe lồng bên trong).
+      function isFromApp(win) {
+        try {
+          for (var i = 0; i < 5 && win; i++) {
+            if (win === frame.contentWindow) return true;
+            if (win === win.parent) break;
+            win = win.parent;
+          }
+        } catch (e) {}
+        return false;
+      }
+
       window.addEventListener('message', function (event) {
-        if (event.source !== frame.contentWindow || !event.data || typeof event.data !== 'object') return;
-        if (event.data.type === 'NBI1_AUTH_SAVE' && typeof event.data.token === 'string' && event.data.token.length > 10) {
-          try { localStorage.setItem(TOKEN_KEY, event.data.token); } catch (e) {}
-        } else if (event.data.type === 'NBI1_AUTH_CLEAR') {
+        var d = event.data;
+        if (!d || typeof d !== 'object' || !isFromApp(event.source)) return;
+        if (d.type === 'NBI1_AUTH_SAVE' && typeof d.token === 'string' && d.token.length > 10) {
+          try { localStorage.setItem(TOKEN_KEY, d.token); } catch (e) {}
+        } else if (d.type === 'NBI1_AUTH_CLEAR') {
           try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
         }
       });
@@ -169,6 +181,3 @@
   </script>
 </body>
 </html>
-
-
-
