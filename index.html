@@ -136,15 +136,30 @@
 
       var frame = document.getElementById('app');
       var loading = document.getElementById('loading');
-      var query = window.location.search || '';
       var hash = window.location.hash || '';
+      var TOKEN_KEY = 'DASHBOARD_AUTH_TOKEN_V1';
+      var savedToken = '';
+      try { savedToken = localStorage.getItem(TOKEN_KEY) || ''; } catch (e) {}
+
+      // Chỉ nhận thông điệp từ iframe Apps Script do trang này nhúng.
+      window.addEventListener('message', function (event) {
+        if (event.source !== frame.contentWindow || !event.data || typeof event.data !== 'object') return;
+        if (event.data.type === 'NBI1_AUTH_SAVE' && typeof event.data.token === 'string' && event.data.token.length > 10) {
+          try { localStorage.setItem(TOKEN_KEY, event.data.token); } catch (e) {}
+        } else if (event.data.type === 'NBI1_AUTH_CLEAR') {
+          try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+        }
+      });
 
       frame.addEventListener('load', function () {
         loading.classList.add('hide');
       });
 
-      // Giữ nguyên query/hash được truyền vào, không lưu User/Pass ở GitHub.
-      frame.src = APP_URL + query + hash;
+      // Token chỉ lưu tại GitHub Pages; Apps Script nhận qua ?k= để khôi phục phiên.
+      // Không lưu username/password.
+      var bootUrl = APP_URL;
+      if (savedToken) bootUrl += '?k=' + encodeURIComponent(savedToken);
+      frame.src = bootUrl + hash;
 
       // Nếu Apps Script tải chậm, không để lớp loading che mãi giao diện.
       window.setTimeout(function () {
