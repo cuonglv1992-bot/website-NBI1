@@ -138,6 +138,7 @@
       var loading = document.getElementById('loading');
       var hash = window.location.hash || '';
       var TOKEN_KEY = 'DASHBOARD_AUTH_TOKEN_V1';
+      var CACHE_KEY = 'NBI1_DATA_CACHE';
       var savedToken = '';
       try { savedToken = localStorage.getItem(TOKEN_KEY) || ''; } catch (e) {}
 
@@ -159,12 +160,16 @@
         if (d.type === 'NBI1_AUTH_SAVE' && typeof d.token === 'string' && d.token.length > 10) {
           try { localStorage.setItem(TOKEN_KEY, d.token); } catch (e) {}
         } else if (d.type === 'NBI1_AUTH_CLEAR') {
-          try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+          try { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(CACHE_KEY); } catch (e) {}
+        } else if (d.type === 'NBI1_APP_READY') {
+          loading.classList.add('hide');
+        } else if (d.type === 'NBI1_CACHE_SAVE') {
+          try { localStorage.setItem(CACHE_KEY, JSON.stringify(d.cache)); } catch (e) {}
+        } else if (d.type === 'NBI1_CACHE_GET') {
+          var cache = null;
+          try { cache = JSON.parse(localStorage.getItem(CACHE_KEY)); } catch (e) {}
+          event.source.postMessage({type:'NBI1_CACHE', cache:cache}, event.origin);
         }
-      });
-
-      frame.addEventListener('load', function () {
-        loading.classList.add('hide');
       });
 
       // Token chỉ lưu tại GitHub Pages; Apps Script nhận qua ?k= để khôi phục phiên.
