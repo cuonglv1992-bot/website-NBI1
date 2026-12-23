@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Realtime NBI1</title>
 
   <!-- Icon trình duyệt và iPhone -->
@@ -18,16 +18,142 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
   <style>
-    html, body { margin: 0; height: 100%; overflow: hidden; }
-    iframe { display: block; border: 0; width: 100%; height: 100%; }
+    :root {
+      color-scheme: light;
+      --brand: #123fbd;
+      --brand-dark: #0d2e8e;
+      --bg: #f3f6fc;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body {
+      padding: 0;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    #app {
+      display: block;
+      border: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      background: #fff;
+    }
+
+    #loading {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 14px;
+      background: linear-gradient(145deg, #f7f9ff, #eaf0ff);
+      color: #20345f;
+      transition: opacity .25s ease, visibility .25s ease;
+    }
+
+    #loading.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .logo {
+      width: 62px;
+      height: 62px;
+      display: grid;
+      place-items: center;
+      border-radius: 18px;
+      color: #fff;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      background: linear-gradient(135deg, #2458df, #123fbd);
+      box-shadow: 0 12px 28px rgba(18, 63, 189, .24);
+    }
+
+    .title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: .2px;
+    }
+
+    .sub {
+      margin-top: -7px;
+      font-size: 12px;
+      color: #71809f;
+    }
+
+    .spinner {
+      width: 24px;
+      height: 24px;
+      margin-top: 5px;
+      border: 3px solid #d6e0fb;
+      border-top-color: var(--brand);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .spinner { animation-duration: 1.8s; }
+      #loading { transition: none; }
+    }
   </style>
 </head>
 <body>
+  <div id="loading" role="status" aria-live="polite">
+    <div class="logo">NBI1</div>
+    <div class="title">Realtime NBI1</div>
+    <div class="sub">Đang kết nối hệ thống...</div>
+    <div class="spinner" aria-hidden="true"></div>
+  </div>
+
   <iframe id="app" title="Realtime NBI1" allow="clipboard-write; web-share"></iframe>
+
   <script>
-    var APP_URL = 'https://script.google.com/macros/s/AKfycbxtE6Hdjt_FUAfw15UtqOhKvMaIhlPi12_hMmovf3YJbAbt1wihaE5vzNN6HIqi6V9i/exec';
-    // Chuyển tiếp tham số (ví dụ ?k=...) từ trang này vào web app.
-    document.getElementById('app').src = APP_URL + location.search;
+    (function () {
+      'use strict';
+
+      // GitHub Pages chỉ làm giao diện bao ngoài.
+      // Xác thực, tài khoản, mật khẩu và quyền user vẫn do Apps Script xử lý.
+      var APP_URL = 'https://script.google.com/macros/s/AKfycbxtE6Hdjt_FUAfw15UtqOhKvMaIhlPi12_hMmovf3YJbAbt1wihaE5vzNN6HIqi6V9i/exec';
+
+      var frame = document.getElementById('app');
+      var loading = document.getElementById('loading');
+      var query = window.location.search || '';
+      var hash = window.location.hash || '';
+
+      frame.addEventListener('load', function () {
+        loading.classList.add('hide');
+      });
+
+      // Giữ nguyên query/hash được truyền vào, không lưu User/Pass ở GitHub.
+      frame.src = APP_URL + query + hash;
+
+      // Nếu Apps Script tải chậm, không để lớp loading che mãi giao diện.
+      window.setTimeout(function () {
+        loading.classList.add('hide');
+      }, 15000);
+    })();
   </script>
 </body>
 </html>
+
+
+
